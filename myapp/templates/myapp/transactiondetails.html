@@ -1,0 +1,84 @@
+{% extends 'myapp/base.html' %}
+{% block title%}Transaction Detail {% endblock title%}
+
+{% block content%}
+<a href="#" class=" ml-4 my-2 px-2 py-2 text-xl font-medium text-white
+bg-blue-700 rounded-lg shadow-md hover:bg-blue-600 ">Generate Report</a>
+<div class="p-3 m-4">
+    
+    <div class="flex justify-between">
+        <h1 class="text-2xl font-bold py-4 px-2">Statement List</h1>
+        <form method="get" action="{% url 'search_by_date' %}">
+            <div class="">
+                <label for="date" class="font-semibold mb-2 p-3 text-xl">Search by Date:</label>
+                <input type="date" name="date" id="date" value="{{ selected_date }}"
+                    class="p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 mr-4 my-2">
+            
+            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 mt-2">
+             Filter
+            </button>
+            </div>
+        </form>
+    </div>
+    <table class="w-full min-w-full table-auto border-collapse border border-gray-300 mx-2 ">
+        <thead>
+            <tr class="bg-gray-100">
+                <th class="w-1/5 border border-gray-300 px-2 py-1">Date</th>
+                <th class="w-1/5 border border-gray-300 px-2 py-1">Title</th>
+                <th class="w-1/5 border border-gray-300 px-2 py-1">Type</th>
+                <th class="w-1/5 border border-gray-300 px-2 py-1">Amount</th>
+                <th class="w-1/5 border border-gray-300 px-2 py-1">Action</th>
+
+            </tr>
+        </thead>
+        
+        {% for transaction in page_obj %}
+        <tr>
+            <td class="border border-gray-300 px-2 py-1">{{transaction.date}}</td>
+            <td class="border border-gray-300 px-2 py-1">{{transaction.title}}</td>
+            <td class="border border-gray-300 px-2 py-1">
+                {% if transaction.transaction_type == "Income"%}
+                Credit
+                {% else %}
+                Debit
+                {%endif %}
+
+            </td>
+            <td class="border border-gray-300 px-2 py-1">{{transaction.amount|floatformat:2}}</td>
+            <td class="border border-gray-300 px-2 py-1">
+                <div class="flex justify-evenly"><a href="{% url 'update_transaction' transaction.slug %}" class=" bg-blue-600 px-2 py-1 text-white rounded">Update</a>
+                <a href="{% url 'delete_transaction' transaction.slug %}" class="bg-blue-600 px-2 py-1 text-white rounded">Delete</a>
+            {% endfor %}
+           
+    </table>
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <div class="flex justify-center mt-6 space-x-2">
+    
+        {% if page_obj.has_previous %}
+        <a href="?page=1" class="px-3 py-1 bg-gray-300 rounded">
+            First
+        </a>
+        <a href="?page={{ page_obj.previous_page_number }}" class="px-3 py-1 bg-gray-300 rounded">
+            Previous
+        </a>
+        {% endif %}
+    
+        <span class="px-3 py-1 bg-blue-600 text-white rounded">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </span>
+    
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}" class="px-3 py-1 bg-gray-300 rounded">
+            Next
+        </a>
+        <a href="?page={{ page_obj.paginator.num_pages }}" class="px-3 py-1 bg-gray-300 rounded">
+            Last
+        </a>
+        {% endif %}
+    
+    </div>
+    {% endif %}
+</div>
+
+{% endblock content%}

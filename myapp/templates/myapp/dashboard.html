@@ -1,0 +1,223 @@
+{% extends "myapp/base.html"%}
+{% block title%}Dashboard - Finance App{% endblock title %}
+{% block content%}
+<div class="min-h-screen py-4 md:py-8">
+    <!-- Header Section -->
+    
+
+    <!-- Main Grid Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        
+        <!-- Sidebar -->
+        <aside class="lg:col-span-1">
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-xl font-bold text-blue-600 mb-6">Filters</h2>
+
+                <!-- Overall Summary -->
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-3 pb-2 border-b">Overall Summary</h3>
+                    <a href="{% url 'dashboard' %}"
+                        class="w-full inline-block bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white py-2 px-4 rounded-lg text-center font-semibold transition duration-200">View
+                        All</a>
+                </div>
+
+                <!-- Monthly Summary Filter -->
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-3 pb-2 border-b">Monthly Summary</h3>
+                    <form method="GET" action="{% url 'monthly_summary' %}" class="space-y-3">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-600 mb-1">Year</label>
+                            <input type="number" name="year" placeholder="Enter Year" value="{{ selected_year }}"
+                                class="w-full border rounded-lg border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-600 mb-1">Month</label>
+                            <select name="month"
+                                class="w-full border rounded-lg border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                                <option value="" disabled selected>Select month</option>
+                                {% for m in months %}
+                                <option value="{{m.value}}">{{ m.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <button type="submit"
+                            class="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white py-2 rounded-lg font-semibold transition duration-200">
+                            Apply Monthly Filter
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Daily Summary Filter -->
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-700 mb-3 pb-2 border-b">Daily Summary</h3>
+                    <form method="GET" action="{% url 'daily_summary' %}" class="space-y-3">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-600 mb-1">Select Date</label>
+                            <input type="date" name="date" value="{{ selected_date }}"
+                                class="w-full border rounded-lg border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                        </div>
+
+                        <button type="submit"
+                            class="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white py-2 rounded-lg font-semibold transition duration-200">
+                            Apply Daily Filter
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="lg:col-span-3">
+            <!-- Overall Stats Cards -->
+            <div class="mb-8 text-center">
+                <h1 class="text-3xl md:text-4xl font-bold text-gray-900">Welcome to Dashboard</h1>
+                <p class="text-xl font-semibold text-blue-600 mt-2">{{request.user|capfirst}}</p>
+                <p class="text-gray-600 mt-2">All about your income, expenses and plan efficiency</p>
+            </div>
+           
+            {% if transactions %}
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+                <div
+                    class="bg-gradient-to-br from-blue-50 to-blue-100 border-l-4 border-blue-600 rounded-lg shadow-md p-6 hover:shadow-lg transition duration-200">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm font-semibold mb-1">Total Income</p>
+                            <p class="text-2xl md:text-3xl font-bold text-green-600">Rs.{{total_income|floatformat:2}}</p>
+                        </div>
+                        
+                    </div>
+                </div>
+
+                <div
+                    class="bg-gradient-to-br from-red-50 to-red-100 border-l-4 border-red-600 rounded-lg shadow-md p-6 hover:shadow-lg transition duration-200">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm font-semibold mb-1">Total Expense</p>
+                            <p class="text-2xl md:text-3xl font-bold text-red-600">Rs.{{total_expense|floatformat:2}}</p>
+                        </div>
+                        
+                    </div>
+                </div>
+
+                <div
+                    class="bg-gradient-to-br from-green-50 to-green-100 border-l-4 border-green-600 rounded-lg shadow-md p-6 hover:shadow-lg transition duration-200">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm font-semibold mb-1">Saving</p>
+                            <p class="text-2xl md:text-3xl font-bold text-green-600">Rs.{{net_saving|floatformat:2}}</p>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Monthly Stats -->
+            {% if monthly_transactions %}
+            <div class="mb-8">
+                <div class="bg-white rounded-lg shadow-md p-4 mb-4">
+                    <h2 class="text-lg font-bold text-gray-900">Monthly Summary</h2>
+                    <p class="text-gray-600 text-sm mt-1">
+                        <span class="font-semibold text-blue-600">{{month}}</span> •
+                        <span class="font-semibold text-blue-600">{{year}}</span>
+                    </p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div
+                        class="bg-gradient-to-br from-blue-50 to-blue-100 border-l-4 border-blue-600 rounded-lg shadow-md p-6">
+                        <p class="text-gray-600 text-sm font-semibold mb-1">Monthly Income</p>
+                        <p class="text-2xl font-bold text-green-600">Rs.{{monthly_income|floatformat:2}}</p>
+                    </div>
+
+                    <div
+                        class="bg-gradient-to-br from-red-50 to-red-100 border-l-4 border-red-600 rounded-lg shadow-md p-6">
+                        <p class="text-gray-600 text-sm font-semibold mb-1">Monthly Expense</p>
+                        <p class="text-2xl font-bold text-red-600">Rs.{{monthly_expense|floatformat:2}}</p>
+                    </div>
+
+                    <div
+                        class="bg-gradient-to-br from-green-50 to-green-100 border-l-4 border-green-600 rounded-lg shadow-md p-6">
+                        <p class="text-gray-600 text-sm font-semibold mb-1">Monthly Saving</p>
+                        <p class="text-2xl font-bold text-green-600">Rs.{{monthly_saving|floatformat:2}}</p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Daily Stats -->
+            {% if daily_transactions %}
+            <div class="mb-8">
+                <div class="bg-white rounded-lg shadow-md p-4 mb-4">
+                    <h2 class="text-lg font-bold text-gray-900">Daily Summary</h2>
+                    <p class="text-gray-600 text-sm mt-1">
+                        <span class="font-semibold text-blue-600">{{date}}</span>
+                    </p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div
+                        class="bg-gradient-to-br from-blue-50 to-blue-100 border-l-4 border-blue-600 rounded-lg shadow-md p-6">
+                        <p class="text-gray-600 text-sm font-semibold mb-1">Daily Income</p>
+                        <p class="text-2xl font-bold text-green-600">Rs.{{daily_income|floatformat:2}}</p>
+                    </div>
+
+                    <div
+                        class="bg-gradient-to-br from-red-50 to-red-100 border-l-4 border-red-600 rounded-lg shadow-md p-6">
+                        <p class="text-gray-600 text-sm font-semibold mb-1">Daily Expense</p>
+                        <p class="text-2xl font-bold text-red-600">Rs.{{daily_expense|floatformat:2}}</p>
+                    </div>
+
+                    <div
+                        class="bg-gradient-to-br from-green-50 to-green-100 border-l-4 border-green-600 rounded-lg shadow-md p-6">
+                        <p class="text-gray-600 text-sm font-semibold mb-1">Daily Saving</p>
+                        <p class="text-2xl font-bold text-green-600">Rs.{{daily_saving|floatformat:2}}</p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Future Plan Table -->
+            {% if plan_achived %}
+            <div class="bg-white rounded-lg shadow-md overflow-hidden">
+                <div class="p-6 border-b border-gray-200">
+                    <h2 class="text-xl font-bold text-gray-900">Future Plans Progress</h2>
+                    <p class="text-gray-600 text-sm mt-1">Based on overall transactions</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-100 border-b border-gray-200">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Future Plan</th>
+                                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Target Amount</th>
+                                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Achievement</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            {% for plan in plan_achived %}
+                            <tr class="hover:bg-gray-50 transition duration-150">
+                                <td class="px-6 py-4 text-sm font-medium text-gray-900">{{plan.plan.goal_name}}</td>
+                                <td class="px-6 py-4 text-sm text-gray-600">Rs.{{plan.plan.target_amount|floatformat:2}}
+                                </td>
+                                <td class="px-6 py-4 text-sm">
+                                    <div class="flex items-center gap-3">
+                                        <div class="flex-1 bg-gray-200 rounded-full h-2">
+                                            <div class="bg-gradient-to-r from-blue-500 to-blue-600 h-2 rounded-full transition-all duration-300"
+                                                style="width: {{plan.achived|default_if_none:0}}%"></div>
+                                        </div>
+                                        <span
+                                            class="text-sm font-semibold text-blue-600 min-w-12 text-right">{{plan.achived}}%</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+        </main>
+    </div>
+</div>
+
+{% endblock content%}

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% endblock title %}</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+
+<body class="relative bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+    <nav class="sticky top-0 z-50 bg-gradient-to-r from-blue-900 to-blue-800 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16 md:h-20">
+                <div class="flex-shrink-0">
+                    <a href="{%url 'home'%}"><h1 class="text-xl md:text-2xl font-bold text-white">Finance App</h1></a>
+                </div>
+
+                <div class="hidden md:block">
+                    {% if user.is_authenticated %}
+                    <div class="flex items-center gap-1 lg:gap-6">
+                        <a href="{% url 'dashboard' %}"
+                            class="text-white hover:text-blue-100 px-3 py-2 rounded-md text-sm lg:text-base font-medium transition duration-200">Dashboard</a>
+                        <a href="{% url 'transaction' %}"
+                            class="text-white hover:text-blue-100 px-3 py-2 rounded-md text-sm lg:text-base font-medium transition duration-200">Add
+                            Transaction</a>
+                        <a href="{% url 'TransactionDetail' %}"
+                            class="text-white hover:text-blue-100 px-3 py-2 rounded-md text-sm lg:text-base font-medium transition duration-200">Statement</a>
+                        <a href="{% url 'futureplan' %}"
+                            class="text-white hover:text-blue-100 px-3 py-2 rounded-md text-sm lg:text-base font-medium transition duration-200">Future
+                            Plan</a>
+                        <a href="{% url 'logout' %}"
+                            class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium transition duration-200">Logout</a>
+                    </div>
+                    {% else %}
+                    <div class="flex items-center gap-4">
+                        <a href="{% url 'login' %}"
+                            class="text-white hover:text-blue-100 px-3 py-2 rounded-md font-medium transition duration-200">Login</a>
+                        <a href="{% url 'register' %}"
+                            class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md font-medium transition duration-200">Register</a>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Mobile menu button -->
+                <div class="md:hidden">
+                    <button onclick="toggleMobileMenu()"
+                        class="inline-flex items-center justify-center p-2 rounded-md text-white hover:bg-blue-700 focus:outline-none">
+                        <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile menu -->
+            <div id="mobileMenu" class="hidden md:hidden pb-4">
+                {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}"
+                    class="block text-white hover:bg-blue-700 px-3 py-2 rounded-md text-base font-medium">Dashboard</a>
+                <a href="{% url 'transaction' %}"
+                    class="block text-white hover:bg-blue-700 px-3 py-2 rounded-md text-base font-medium">Add
+                    Transaction</a>
+                <a href="{% url 'TransactionDetail' %}"
+                    class="block text-white hover:bg-blue-700 px-3 py-2 rounded-md text-base font-medium">Statement</a>
+                <a href="{% url 'futureplan' %}"
+                    class="block text-white hover:bg-blue-700 px-3 py-2 rounded-md text-base font-medium">Future
+                    Plan</a>
+                <a href="{% url 'logout' %}"
+                    class="block bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-md text-base font-medium mt-2">Logout</a>
+                {% else %}
+                <a href="{% url 'login' %}"
+                    class="block text-white hover:bg-blue-700 px-3 py-2 rounded-md text-base font-medium">Login</a>
+                <a href="{% url 'register' %}"
+                    class="block bg-blue-500 hover:bg-blue-600 text-white px-3 py-2 rounded-md text-base font-medium mt-2">Register</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 md:py-8">
+        {%block content%}
+        {%endblock content %}
+    </main>
+    
+    <footer class=" bg-gray-900 text-white mt-12 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <p class="text-center text-gray-400">&copy; 2026 Finance App. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
+    </script>
+</body>
+
+</html>
